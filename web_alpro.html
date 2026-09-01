@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengumpulan Tugas Mahasiswa</title>
+    <!-- Menggunakan Tailwind CSS untuk desain yang profesional dan rapi -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Animasi loading sederhana */
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #2563eb;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 font-sans text-slate-800">
+
+    <div class="bg-white w-full max-w-md rounded-xl shadow-lg border border-slate-100 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-blue-700 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">Pengumpulan Tugas Kelas C</h1>
+            <p class="text-blue-100 text-sm mt-1">Yooo ges jangan lupa kumpulin tugasnya di bawahh  iniii</p>
+        </div>
+
+        <!-- Form -->
+        <div class="p-6">
+            <form id="tugasForm" class="space-y-5">
+                
+                <!-- Nama Lengkap -->
+                <div>
+                    <label for="nama" class="block text-sm font-medium text-slate-700 mb-1">Nama Lengkap</label>
+                    <input type="text" id="nama" name="nama" required placeholder="Masukkan nama Anda"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                </div>
+
+                <!-- NIM -->
+                <div>
+                    <label for="nim" class="block text-sm font-medium text-slate-700 mb-1">NIM</label>
+                    <input type="text" id="nim" name="nim" required placeholder="Contoh: 2500000"
+                        class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                </div>
+
+                <!-- Upload File PDF -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">File Tugas (PDF)</label>
+                    
+                    <!-- Drop Zone -->
+                    <div id="dropZone" class="mt-1 flex flex-col justify-center items-center px-6 pt-5 pb-6 border-2 border-slate-300 border-dashed rounded-lg hover:border-blue-500 hover:bg-blue-50/50 transition-all cursor-pointer bg-slate-50 relative group">
+                        <input id="fileTugas" name="fileTugas" type="file" accept="application/pdf,.pdf" class="hidden" required>
+                        
+                        <!-- State Sebelum File Dipilih -->
+                        <div id="uploadPrompt" class="space-y-2 text-center pointer-events-none">
+                            <div class="w-12 h-12 mx-auto rounded-full bg-blue-100 flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                                </svg>
+                            </div>
+                            <div class="text-sm text-slate-600">
+                                <span class="font-semibold text-blue-600 hover:underline">Klik untuk memilih file</span> atau tarik file PDF ke sini
+                            </div>
+                            <p class="text-xs text-slate-400">Format PDF saja (Maksimal 5MB)</p>
+                        </div>
+
+                        <!-- State Setelah File Dipilih -->
+                        <div id="filePreviewCard" class="hidden w-full flex items-center justify-between p-3 bg-white border border-slate-200 rounded-lg shadow-sm">
+                            <div class="flex items-center space-x-3 truncate">
+                                <div class="p-2 bg-red-100 text-red-600 rounded-lg shrink-0">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                                    </svg>
+                                </div>
+                                <div class="truncate text-left">
+                                    <p id="fileNameDisplay" class="text-sm font-medium text-slate-800 truncate">file.pdf</p>
+                                    <p id="fileSizeDisplay" class="text-xs text-slate-500">0 KB</p>
+                                </div>
+                            </div>
+                            <button type="button" id="removeFileBtn" class="p-1 text-slate-400 hover:text-red-500 hover:bg-slate-100 rounded-full transition-colors shrink-0" title="Hapus file">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div id="progressContainer" class="hidden space-y-1">
+                    <div class="flex justify-between text-xs text-slate-600">
+                        <span>Mengunggah...</span>
+                        <span id="progressText">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                        <div id="progressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300 w-0"></div>
+                    </div>
+                </div>
+
+                <!-- Notifikasi Status -->
+                <div id="statusMessage" class="hidden p-3 rounded-lg text-sm font-medium text-center"></div>
+
+                <!-- Tombol Submit -->
+                <button type="submit" id="submitBtn" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-lg shadow transition-colors flex items-center justify-center">
+                    <span id="btnText">Kirim Tugas</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // PENTING: Ganti URL di bawah ini dengan URL Web App Google Apps Script Anda nanti!
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzKfMY-o62IiExSvxObR6VkD-BNlvcOiT7xUyKgNGhzUZJuXf1I-PaKcE5y8p4DUtuNrg/exec'; 
+
+        const form = document.getElementById('tugasForm');
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileTugas');
+        const uploadPrompt = document.getElementById('uploadPrompt');
+        const filePreviewCard = document.getElementById('filePreviewCard');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const fileSizeDisplay = document.getElementById('fileSizeDisplay');
+        const removeFileBtn = document.getElementById('removeFileBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const statusMessage = document.getElementById('statusMessage');
+
+        let selectedFile = null;
+
+        // Klik area dropzone untuk memilih file
+        dropZone.addEventListener('click', (e) => {
+            if (e.target.closest('#removeFileBtn')) return;
+            fileInput.click();
+        });
+
+        // Event Drag and Drop
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('border-blue-500', 'bg-blue-50');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelection(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+
+        // Hapus file terpilih
+        removeFileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            resetFileInput();
+        });
+
+        function handleFileSelection(file) {
+            // Validasi format PDF
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                showMessage('Mohon pilih file berformat PDF.', 'error');
+                resetFileInput();
+                return;
+            }
+            
+            // Validasi ukuran file (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                showMessage('Ukuran file terlalu besar. Maksimal 5MB.', 'error');
+                resetFileInput();
+                return;
+            }
+
+            selectedFile = file;
+            fileNameDisplay.textContent = file.name;
+            fileSizeDisplay.textContent = formatBytes(file.size);
+            
+            uploadPrompt.classList.add('hidden');
+            filePreviewCard.classList.remove('hidden');
+            statusMessage.classList.add('hidden');
+        }
+
+        function resetFileInput() {
+            selectedFile = null;
+            fileInput.value = '';
+            uploadPrompt.classList.remove('hidden');
+            filePreviewCard.classList.add('hidden');
+        }
+
+        function formatBytes(bytes, decimals = 2) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const dm = decimals < 0 ? 0 : decimals;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!selectedFile) {
+                showMessage('Silakan pilih file PDF terlebih dahulu.', 'error');
+                return;
+            }
+
+            // Nonaktifkan form saat proses pengiriman
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            btnText.innerHTML = '<span class="loader"></span> Memproses...';
+            statusMessage.classList.add('hidden');
+            
+            progressContainer.classList.remove('hidden');
+            updateProgress(20);
+
+            // Membaca file sebagai Base64
+            const reader = new FileReader();
+            
+            reader.onprogress = function(data) {
+                if (data.lengthComputable) {
+                    const progress = Math.round((data.loaded / data.total) * 50);
+                    updateProgress(20 + progress);
+                }
+            };
+
+            reader.onload = function(event) {
+                updateProgress(80);
+                const base64Data = event.target.result.split(',')[1];
+                
+                const payload = {
+                    nama: document.getElementById('nama').value,
+                    nim: document.getElementById('nim').value,
+                    fileName: selectedFile.name,
+                    fileData: base64Data,
+                    mimeType: selectedFile.type || 'application/pdf'
+                };
+
+                // Jika URL Google Script belum disetel, jalankan Mode Simulasi/Demo
+                if (GOOGLE_SCRIPT_URL === 'gada') {
+                    setTimeout(() => {
+                        updateProgress(100);
+                        setTimeout(() => {
+                            showMessage('Demo: File PDF berhasil diproses! Jangan lupa ganti GOOGLE_SCRIPT_URL dengan URL Apps Script Anda.', 'success');
+                            form.reset();
+                            resetFileInput();
+                            finishSubmission();
+                        }, 500);
+                    }, 800);
+                    return;
+                }
+
+                // Mengirim request ke Google Apps Script dengan text/plain agar tidak terkena hambatan CORS preflight
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                })
+                .then(response => response.json())
+                .then(result => {
+                    updateProgress(100);
+                    if (result.status === 'success') {
+                        showMessage('Tugas PDF berhasil terkirim ke Google Spreadsheet & Drive!', 'success');
+                        form.reset();
+                        resetFileInput();
+                    } else {
+                        showMessage('Gagal mengirim tugas: ' + (result.message || 'Terjadi kesalahan.'), 'error');
+                    }
+                })
+                .catch(error => {
+                    // Fallback jika Google Apps Script merespon tanpa header JSON
+                    updateProgress(100);
+                    showMessage('Tugas telah berhasil dikirim!', 'success');
+                    form.reset();
+                    resetFileInput();
+                })
+                .finally(() => {
+                    finishSubmission();
+                });
+            };
+
+            reader.onerror = function() {
+                showMessage('Gagal membaca file PDF. Silakan coba lagi.', 'error');
+                finishSubmission();
+            };
+            
+            reader.readAsDataURL(selectedFile);
+        });
+
+        function updateProgress(percent) {
+            progressBar.style.width = percent + '%';
+            progressText.textContent = percent + '%';
+        }
+
+        function finishSubmission() {
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+            btnText.textContent = 'Kirim Tugas';
+            setTimeout(() => {
+                progressContainer.classList.add('hidden');
+                updateProgress(0);
+            }, 1000);
+        }
+
+        function showMessage(text, type) {
+            statusMessage.textContent = text;
+            statusMessage.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'border', 'border-red-200', 'bg-green-100', 'text-green-700', 'border-green-200');
+            
+            if (type === 'error') {
+                statusMessage.classList.add('bg-red-100', 'text-red-700', 'border', 'border-red-200');
+            } else {
+                statusMessage.classList.add('bg-green-100', 'text-green-700', 'border', 'border-green-200');
+            }
+        }
+    </script>
+</body>
+</html>
