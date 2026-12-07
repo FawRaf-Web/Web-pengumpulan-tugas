@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pengumpulan Tugas Alpro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col items-center justify-center p-4 font-sans text-slate-800">
+
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-lg border border-slate-200 overflow-hidden mt-6 mb-4">
+        <!-- Header -->
+        <div class="bg-blue-700 px-6 py-5 text-white text-center">
+            <h1 class="text-2xl font-bold tracking-tight">Pengumpulan Tugas Alpro</h1>
+            <p class="text-blue-100 text-sm mt-1">Created By Muhammad Fawaz Rafly Bidierz 25</p>
+            <p class="text-blue-100 text-sm mt-1">Isi siapa kalian ges dan upload file tugasnya di bawah</p>
+        </div>
+
+        <!-- Form -->
+        <div class="p-6 sm:p-8">
+            <form id="tugasForm" class="space-y-5">
+                
+                <!-- Nama Lengkap -->
+                <div>
+                    <label for="nama" class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap</label>
+                    <input type="text" id="nama" name="nama" required placeholder="Masukkan nama lengkap Anda"
+                        class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                </div>
+
+                <!-- NIM & Kelas -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- NIM -->
+                    <div>
+                        <label for="nim" class="block text-sm font-semibold text-slate-700 mb-1.5">NIM</label>
+                        <input type="text" id="nim" name="nim" required placeholder="Contoh: 2507426"
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                    </div>
+
+                    <!-- Pemilihan Kelas -->
+                    <div>
+                        <label for="kelas" class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas</label>
+                        <select id="kelas" name="kelas" required
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                            <option value="" disabled selected>-- Pilih Kelas --</option>
+                            <option value="Kelas A">Kelas A</option>
+                            <option value="Kelas B">Kelas B</option>
+                            <option value="Kelas C">Kelas C</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Upload File PDF -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">File Tugas (PDF)</label>
+                    <div id="pdfDropZone" class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50 hover:border-blue-500 hover:bg-blue-50/40 transition-all cursor-pointer">
+                        <input id="filePdf" type="file" accept=".pdf,application/pdf" class="hidden" required>
+                        
+                        <div id="pdfPlaceholder" class="text-center py-2">
+                            <svg class="mx-auto h-9 w-9 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                            <p class="mt-1.5 text-sm text-slate-600">
+                                <span class="font-semibold text-blue-600">Klik untuk pilih PDF</span> atau seret file ke sini
+                            </p>
+                            <p class="text-xs text-slate-400 mt-0.5">Format .PDF (Maksimal 10 MB)</p>
+                        </div>
+
+                        <div id="pdfPreview" class="hidden flex items-center justify-between bg-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                            <div class="flex items-center space-x-3 overflow-hidden">
+                                <div class="flex-shrink-0 w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center font-bold text-xs">
+                                    PDF
+                                </div>
+                                <div class="truncate">
+                                    <p id="pdfFileName" class="text-sm font-semibold text-slate-800 truncate"></p>
+                                    <p id="pdfFileSize" class="text-xs text-slate-500"></p>
+                                </div>
+                            </div>
+                            <button type="button" id="removePdfBtn" class="ml-2 p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 transition-colors" title="Hapus file">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload File ZIP -->
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">File Tugas (ZIP)</label>
+                    <div id="zipDropZone" class="border-2 border-dashed border-slate-300 rounded-xl p-4 bg-slate-50 hover:border-blue-500 hover:bg-blue-50/40 transition-all cursor-pointer">
+                        <input id="fileZip" type="file" accept=".zip,application/zip,application/x-zip-compressed" class="hidden" required>
+                        
+                        <div id="zipPlaceholder" class="text-center py-2">
+                            <svg class="mx-auto h-9 w-9 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                            </svg>
+                            <p class="mt-1.5 text-sm text-slate-600">
+                                <span class="font-semibold text-blue-600">Klik untuk pilih ZIP</span> atau seret file ke sini
+                            </p>
+                            <p class="text-xs text-slate-400 mt-0.5">Format .ZIP (Maksimal 20 MB)</p>
+                        </div>
+
+                        <div id="zipPreview" class="hidden flex items-center justify-between bg-white p-3 rounded-lg border border-slate-200 shadow-sm">
+                            <div class="flex items-center space-x-3 overflow-hidden">
+                                <div class="flex-shrink-0 w-10 h-10 bg-amber-100 text-amber-700 rounded-lg flex items-center justify-center font-bold text-xs">
+                                    ZIP
+                                </div>
+                                <div class="truncate">
+                                    <p id="zipFileName" class="text-sm font-semibold text-slate-800 truncate"></p>
+                                    <p id="zipFileSize" class="text-xs text-slate-500"></p>
+                                </div>
+                            </div>
+                            <button type="button" id="removeZipBtn" class="ml-2 p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-slate-100 transition-colors" title="Hapus file">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div id="progressContainer" class="hidden space-y-1.5">
+                    <div class="flex justify-between text-xs font-medium text-slate-600">
+                        <span>Mengunggah berkas ke server...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                        <div id="progressBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Notifikasi Status -->
+                <div id="statusMessage" class="hidden p-3.5 rounded-lg text-sm font-medium text-center"></div>
+
+                <!-- Tombol Submit -->
+                <button type="submit" id="submitBtn" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold py-3 px-4 rounded-xl shadow-sm transition-colors flex items-center justify-center">
+                    <span id="btnText">Kirim Tugas</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer Copyright -->
+    <footer class="text-center text-xs text-slate-500 mb-6">
+        © Muhammad Fawaz Rafly Bidierz 2025.
+    </footer>
+
+    <script>
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw2d5YLEKkP5m9EgvX2d2X99YgrSFIa4Kc_NoJ17iqb9SsMzXUjFi7oufx5nZUC5gIj/exec';
+
+        const form = document.getElementById('tugasForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const statusMessage = document.getElementById('statusMessage');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function setupFileUpload({ dropZoneId, inputId, placeholderId, previewId, nameId, sizeId, removeBtnId, maxMB, validateFn, errorMsg }) {
+            const dropZone = document.getElementById(dropZoneId);
+            const input = document.getElementById(inputId);
+            const placeholder = document.getElementById(placeholderId);
+            const preview = document.getElementById(previewId);
+            const nameEl = document.getElementById(nameId);
+            const sizeEl = document.getElementById(sizeId);
+            const removeBtn = document.getElementById(removeBtnId);
+
+            function handleFile(file) {
+                if (!file) return;
+                if (!validateFn(file)) {
+                    showMessage(errorMsg, 'error');
+                    input.value = '';
+                    return;
+                }
+                if (file.size > maxMB * 1024 * 1024) {
+                    showMessage(`Ukuran file terlalu besar. Maksimal ${maxMB} MB.`, 'error');
+                    input.value = '';
+                    return;
+                }
+                statusMessage.classList.add('hidden');
+                nameEl.textContent = file.name;
+                sizeEl.textContent = formatBytes(file.size);
+                placeholder.classList.add('hidden');
+                preview.classList.remove('hidden');
+            }
+
+            function resetFile() {
+                input.value = '';
+                preview.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+
+            dropZone.addEventListener('click', () => input.click());
+            input.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+            removeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                resetFile();
+            });
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-blue-500', 'bg-blue-50');
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-blue-500', 'bg-blue-50');
+                if (e.dataTransfer.files.length > 0) {
+                    input.files = e.dataTransfer.files;
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+
+            return { input, resetFile };
+        }
+
+        const pdfUploader = setupFileUpload({
+            dropZoneId: 'pdfDropZone',
+            inputId: 'filePdf',
+            placeholderId: 'pdfPlaceholder',
+            previewId: 'pdfPreview',
+            nameId: 'pdfFileName',
+            sizeId: 'pdfFileSize',
+            removeBtnId: 'removePdfBtn',
+            maxMB: 10,
+            validateFn: (file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'),
+            errorMsg: 'Format file tugas pertama wajib berformat PDF (.pdf).'
+        });
+
+        const zipUploader = setupFileUpload({
+            dropZoneId: 'zipDropZone',
+            inputId: 'fileZip',
+            placeholderId: 'zipPlaceholder',
+            previewId: 'zipPreview',
+            nameId: 'zipFileName',
+            sizeId: 'zipFileSize',
+            removeBtnId: 'removeZipBtn',
+            maxMB: 20,
+            validateFn: (file) => {
+                const validTypes = ['application/zip', 'application/x-zip-compressed', 'application/x-zip', 'multipart/x-zip', ''];
+                return file.name.toLowerCase().endsWith('.zip') && validTypes.includes(file.type);
+            },
+            errorMsg: 'Format file tugas kedua wajib berformat ZIP (.zip).'
+        });
+
+        function readFileAsBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = (error) => reject(error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function showMessage(text, type) {
+            statusMessage.textContent = text;
+            statusMessage.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+            if (type === 'error') {
+                statusMessage.classList.add('bg-red-100', 'text-red-700');
+            } else {
+                statusMessage.classList.add('bg-green-100', 'text-green-700');
+            }
+        }
+
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'MASUKKAN_URL_WEB_APP_ANDA_DISINI') {
+                showMessage('Error: URL Google Apps Script belum disetel.', 'error');
+                return;
+            }
+
+            const pdfFile = pdfUploader.input.files[0];
+            const zipFile = zipUploader.input.files[0];
+
+            if (!pdfFile || !zipFile) {
+                showMessage('Mohon unggah file PDF dan file ZIP terlebih dahulu.', 'error');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
+            btnText.textContent = 'Mengirim Tugas...';
+            statusMessage.classList.add('hidden');
+            progressContainer.classList.remove('hidden');
+
+            let progress = 10;
+            progressBar.style.width = progress + '%';
+            progressPercent.textContent = progress + '%';
+
+            const progressInterval = setInterval(() => {
+                if (progress < 85) {
+                    progress += 5;
+                    progressBar.style.width = progress + '%';
+                    progressPercent.textContent = progress + '%';
+                }
+            }, 350);
+
+            try {
+                const [pdfBase64, zipBase64] = await Promise.all([
+                    readFileAsBase64(pdfFile),
+                    readFileAsBase64(zipFile)
+                ]);
+
+                const payload = {
+                    nama: document.getElementById('nama').value.trim(),
+                    nim: document.getElementById('nim').value.trim(),
+                    kelas: document.getElementById('kelas').value,
+                    pdfFileName: pdfFile.name,
+                    pdfData: pdfBase64,
+                    zipFileName: zipFile.name,
+                    zipData: zipBase64
+                };
+
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                clearInterval(progressInterval);
+                progressBar.style.width = '100%';
+                progressPercent.textContent = '100%';
+
+                if (result.status === 'success') {
+                    showMessage('Tugas PDF dan ZIP berhasil terkirim!', 'success');
+                    form.reset();
+                    pdfUploader.resetFile();
+                    zipUploader.resetFile();
+                } else {
+                    showMessage('Gagal mengirim tugas: ' + (result.message || 'Terjadi kesalahan server.'), 'error');
+                }
+            } catch (error) {
+                clearInterval(progressInterval);
+                showMessage('Gagal terhubung ke server: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
+                btnText.textContent = 'Kirim Tugas';
+                setTimeout(() => {
+                    progressContainer.classList.add('hidden');
+                    progressBar.style.width = '0%';
+                }, 1500);
+            }
+        });
+    </script>
+</body>
+</html>
